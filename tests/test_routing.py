@@ -1,4 +1,5 @@
 import unittest
+import copy
 import ciw
 from collections import Counter
 
@@ -327,6 +328,17 @@ class TestRouting(unittest.TestCase):
         self.assertEqual([2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3], samples_1)
         self.assertEqual([1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2], samples_2)
         self.assertEqual([1, -1, 2, -1, 1, -1, 2, -1, 1, -1, 2, -1, 1, -1, 2, -1, 1, -1, 2, -1], samples_3)
+
+    def test_cycle_routing_deepcopy(self):
+        ciw.seed(0)
+        Q = ciw.Simulation(N)
+        R = ciw.routing.Cycle(cycle=[1, 2, 3])
+        R.initialise(Q, 1)
+        ind = ciw.Individual(1)
+        self.assertEqual([R.next_node(ind).id_number for _ in range(2)], [1, 2])
+        R_copy = copy.deepcopy(R)
+        self.assertEqual([R_copy.next_node(ind).id_number for _ in range(4)], [3, 1, 2, 3])
+        self.assertEqual([R.next_node(ind).id_number for _ in range(4)], [3, 1, 2, 3])
 
     def test_cycle_routing_raises_errors(self):
         ciw.seed(0)

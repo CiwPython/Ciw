@@ -1,4 +1,5 @@
 import unittest
+import copy
 import ciw
 import math
 from math import sqrt, exp, pi, erf
@@ -992,6 +993,13 @@ class TestSampling(unittest.TestCase):
         expected = [0.2, 0.4, 0.6, 0.8, 0.2, 0.4, 0.6]
         self.assertEqual(samples, expected)
         self.assertRaises(ValueError, ciw.dists.Sequential, [-4.4, -0.3, 1.4, 1.4])
+
+    def test_sequential_dist_deepcopy(self):
+        S = ciw.dists.Sequential([0.2, 0.4, 0.6, 0.8])
+        self.assertEqual([S._sample() for _ in range(2)], [0.2, 0.4])
+        S_copy = copy.deepcopy(S)
+        self.assertEqual([S_copy._sample() for _ in range(4)], [0.6, 0.8, 0.2, 0.4])
+        self.assertEqual([S._sample() for _ in range(3)], [0.6, 0.8, 0.2])
 
     def test_sampling_sequential_dist(self):
         N = ciw.create_network(
