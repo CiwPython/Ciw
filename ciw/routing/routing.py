@@ -1,5 +1,4 @@
 import ciw
-import itertools
 
 class NetworkRouting:
     """
@@ -342,7 +341,7 @@ class Cycle(NodeRouting):
             - cycle: an ordered sequence of nodes.
         """
         self.cycle = cycle
-        self.generator = itertools.cycle(self.cycle)
+        self._index = 0
 
     def error_check_at_initialise(self):
         if not set(self.cycle).issubset(set([nd.id_number for nd in self.simulation.nodes[1:]])):
@@ -352,5 +351,6 @@ class Cycle(NodeRouting):
         """
         Chooses the node 'to' with probability 1.
         """
-        next_node_index = next(self.generator)
+        next_node_index = self.cycle[self._index]
+        self._index = (self._index + 1) % len(self.cycle)
         return self.simulation.nodes[next_node_index]

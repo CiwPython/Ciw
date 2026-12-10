@@ -4,7 +4,6 @@ import copy
 import math
 import random
 from math import sqrt, exp, pi, erf
-from itertools import cycle
 from operator import add, mul, sub, truediv
 from random import (
     expovariate,
@@ -589,7 +588,7 @@ class Sequential(Distribution):
                 "Sequential distribution must sample positive numbers only."
             )
         self.sequence = sequence
-        self.generator = cycle(self.sequence)
+        self._index = 0
 
     def __repr__(self):
         if len(self.sequence) <= 3:
@@ -598,7 +597,9 @@ class Sequential(Distribution):
             return f"Sequential([{self.sequence[0]}, ..., {self.sequence[-1]}])"
 
     def sample(self, t=None, ind=None):
-        return next(self.generator)
+        value = self.sequence[self._index]
+        self._index = (self._index + 1) % len(self.sequence)
+        return value
 
     @property
     def mean(self):
